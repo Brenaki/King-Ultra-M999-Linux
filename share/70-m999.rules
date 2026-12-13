@@ -1,0 +1,4 @@
+# Redragon M999: lets the logged-in user configure the mouse without sudo.
+# Install with: sudo install -m644 70-m999.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="320f", ATTRS{idProduct}=="22a4", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="320f", ATTRS{idProduct}=="226f", TAG+="uaccess"

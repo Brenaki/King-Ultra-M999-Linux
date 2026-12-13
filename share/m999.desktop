@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=M999
+Comment=Configure the Redragon M999 mouse
+Comment[pt_BR]=Configure o mouse Redragon M999
+Comment[pt]=Configure o rato Redragon M999
+Exec=m999 open
+Icon=m999
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=mouse;redragon;dpi;
+StartupWMClass=m999
