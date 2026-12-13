@@ -27,8 +27,11 @@ SimulatedMouse::SimulatedMouse()
     : header(QByteArray::fromHex("aa550000202a181501700032080232000005").leftJustified(34, '\0')),
       record(factoryRecord()), keymap(factoryKeymap()) {}
 
-QByteArray SimulatedMouse::transfer(const QByteArray &p) {
-    sent << p;
+QByteArray SimulatedMouse::transfer(const QByteArray &packet) {
+    sent << packet;
+    QByteArray p = packet;
+    if (wireless)
+        p.replace(8 + MaxRadioData, p.size() - 8 - MaxRadioData, QByteArray(p.size() - 8 - MaxRadioData, '\0'));
     const quint8 cmd = quint8(p[3]);
     const int length = quint8(p[4]);
     const int offset = quint8(p[5]) | quint8(p[6]) << 8;
@@ -60,6 +63,8 @@ QByteArray SimulatedMouse::transfer(const QByteArray &p) {
     case WriteKeymap: writeTo(keymap); break;
     default: reply[7] = char(0xFF);
     }
+    if (wireless)
+        reply.replace(8 + MaxRadioData, reply.size() - 8 - MaxRadioData, QByteArray(reply.size() - 8 - MaxRadioData, '\0'));
     return reply;
 }
 
@@ -69,6 +74,7 @@ public:
     explicit Shared(std::shared_ptr<SimulatedMouse> mouse) : m_mouse(std::move(mouse)) {}
     QByteArray transfer(const QByteArray &packet) override { return m_mouse->transfer(packet); }
     QString name() const override { return m_mouse->name(); }
+    int maxData() const override { return m_mouse->maxData(); }
 
 private:
     std::shared_ptr<SimulatedMouse> m_mouse;

@@ -134,7 +134,7 @@ void Device::writeArea(quint8 cmd, const QByteArray &bytes, int chunk) {
 Header Device::readHeader() {
     command(Begin);
     try {
-        const auto header = Header::parse(command(ReadHeader, 0x22, 0));
+        const auto header = Header::parse(readArea(ReadHeader, 0x22, m_transport.maxData()));
         command(End);
         if (!header)
             throw DeviceError(DeviceError::Io, QStringLiteral("the device did not answer like an M999"));
@@ -148,7 +148,7 @@ Header Device::readHeader() {
 QByteArray Device::readRecord() {
     command(Begin);
     try {
-        const QByteArray record = readArea(ReadRecord, RecordSize, MaxData);
+        const QByteArray record = readArea(ReadRecord, RecordSize, m_transport.maxData());
         command(End);
         return record;
     } catch (...) {
@@ -162,7 +162,7 @@ void Device::writeRecord(const QByteArray &record) {
         throw DeviceError(DeviceError::Io, QStringLiteral("a settings record is %1 bytes").arg(RecordSize));
     command(Begin);
     try {
-        writeArea(WriteRecord, record, MaxData);
+        writeArea(WriteRecord, record, m_transport.maxData());
         command(End);
     } catch (...) {
         try { command(End); } catch (...) {}
@@ -170,13 +170,13 @@ void Device::writeRecord(const QByteArray &record) {
     }
 }
 
-// Keymap chunks hold whole entries of 3 bytes.
-constexpr int KeymapChunk = 54;
+// Keymap chunks hold whole entries of 3 bytes: 54 by cable, 24 by radio.
+static int keymapChunk(const Transport &transport) { return transport.maxData() / 3 * 3; }
 
 QByteArray Device::readKeymap(int keys) {
     command(Begin);
     try {
-        const QByteArray keymap = readArea(ReadKeymap, keys * 3, KeymapChunk);
+        const QByteArray keymap = readArea(ReadKeymap, keys * 3, keymapChunk(m_transport));
         command(End);
         return keymap;
     } catch (...) {
@@ -190,7 +190,7 @@ void Device::writeKeymap(const QByteArray &keymap) {
         throw DeviceError(DeviceError::Io, QStringLiteral("a keymap is 3 bytes per key"));
     command(Begin);
     try {
-        writeArea(WriteKeymap, keymap, KeymapChunk);
+        writeArea(WriteKeymap, keymap, keymapChunk(m_transport));
         command(End);
     } catch (...) {
         try { command(End); } catch (...) {}

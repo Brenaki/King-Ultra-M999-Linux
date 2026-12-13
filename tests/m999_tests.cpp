@@ -319,6 +319,28 @@ private slots:
         qunsetenv("XDG_STATE_HOME");
     }
 
+    void deviceGoesInSmallPiecesThroughTheReceiver() {
+        QTemporaryDir state;
+        qputenv("XDG_STATE_HOME", state.path().toUtf8());
+        m999::SimulatedMouse mouse;
+        mouse.wireless = true;
+        m999::Device device(mouse);
+        // Read in pieces of 56, the stages would come back as zeros.
+        const m999::Snapshot before = device.read();
+        QCOMPARE(before.record.bytes(), m999::factoryRecord());
+        QCOMPARE(before.keymap, m999::factoryKeymap());
+
+        m999::Snapshot after = before;
+        QVERIFY(after.record.setStageDpi(5, 12000).isEmpty());
+        after.keymap.replace(5 * 3, 3, m999::functionForId("mute")->code);
+        device.write(before, after);
+        QCOMPARE(mouse.record, after.record.bytes());
+        QCOMPARE(mouse.keymap, after.keymap);
+        for (const QByteArray &p : mouse.sent)
+            QVERIFY(quint8(p[4]) <= m999::MaxRadioData);
+        qunsetenv("XDG_STATE_HOME");
+    }
+
     void deviceSaysWhenTheMouseRefuses() {
         QTemporaryDir state;
         qputenv("XDG_STATE_HOME", state.path().toUtf8());

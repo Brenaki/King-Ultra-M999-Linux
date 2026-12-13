@@ -13,11 +13,15 @@ class SimulatedMouse : public Transport {
 public:
     SimulatedMouse();
     QByteArray transfer(const QByteArray &packet) override;
-    QString name() const override { return QStringLiteral("wired"); }
+    QString name() const override { return wireless ? QStringLiteral("wireless") : QStringLiteral("wired"); }
+    int maxData() const override { return wireless ? MaxRadioData : MaxData; }
 
     QByteArray header, record, keymap;
     QList<QByteArray> sent;   // every packet, for the tests
     int failWritesAfter = -1; // refuse writes after this many, to test errors
+    // Through the receiver, as the real radio does: data past the first 24
+    // bytes of a packet arrives as zeros, both ways.
+    bool wireless = false;
 };
 
 // The settings a new M999 ships with.

@@ -28,6 +28,8 @@ public:
     virtual QByteArray transfer(const QByteArray &packet) = 0;
     // What the window says it is connected through.
     virtual QString name() const = 0;
+    // The most data bytes one packet carries intact.
+    virtual int maxData() const { return MaxData; }
 };
 
 struct Found {
@@ -45,6 +47,7 @@ public:
     ~HidrawTransport() override;
     QByteArray transfer(const QByteArray &packet) override;
     QString name() const override { return m_wireless ? QStringLiteral("wireless") : QStringLiteral("wired"); }
+    int maxData() const override { return m_wireless ? MaxRadioData : MaxData; }
 
 private:
     int m_fd = -1;

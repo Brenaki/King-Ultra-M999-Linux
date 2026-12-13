@@ -20,6 +20,11 @@ namespace m999 {
 // a reply means the device refused), [8..63]=up to 56 bytes of data.
 constexpr int PacketSize = 64;
 constexpr int MaxData = 56;
+// The 2.4G receiver passes only the first 24 data bytes of a packet over the
+// radio and zeroes the rest, so through it every read and write goes in
+// pieces of this size. Measured on a real receiver: 24 reads back intact, 25
+// does not.
+constexpr int MaxRadioData = 24;
 
 enum Command : quint8 {
     Begin = 0x01,
