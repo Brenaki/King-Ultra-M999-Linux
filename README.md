@@ -67,7 +67,19 @@ m999 restore ~/.local/state/m999/backups/record-….bin
 
 ## Build
 
+Needs CMake, a C++17 compiler and Qt 6 (Base, Declarative, Concurrent, SVG).
+On Arch: `sudo pacman -S base-devel cmake qt6-base qt6-declarative qt6-svg`.
+
 ```sh
 bin/test
 cmake --install build --prefix ~/.local
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+Not affiliated with or endorsed by Redragon. Redragon and M999 are trademarks
+of their owners; they are named here only to say which mouse this works with.
+Use it at your own risk: every write is backed up and checked, but it is not
+the vendor's software.
